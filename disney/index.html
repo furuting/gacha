@@ -61,7 +61,7 @@ function draw(first) {
   $("desc").textContent = c.desc;
   $("more").href = c.url;
   const text = "ディズニーキャラクターガチャで「" + c.name + "」（" + c.film + "）が出た！";
-  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(BASE + "s/" + sid(c) + ".html");
+  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(text + "\n" + BASE + "s/" + sid(c) + ".html\n@samemau_lorcana");
 }
 fetch("chars.json").then(r => r.json()).then(d => { chars = d; draw(true); });
 $("again").onclick = () => draw(false);
