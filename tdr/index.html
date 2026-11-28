@@ -68,7 +68,7 @@ function draw(first) {
   $("text").textContent = a.text;
   $("more").href = a.url;
   const t = "ディズニーアトラクションガチャで「" + a.name + "」（" + $("park").textContent + "）が出た！次のインパで乗る🎢";
-  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(t) + "&url=" + encodeURIComponent(BASE + "s/" + sid(a) + ".html");
+  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(t + "\n" + BASE + "s/" + sid(a) + ".html\n@samemau_lorcana");
 }
 fetch("attractions.json").then(r => r.json()).then(d => { all = d; draw(true); });
 $("again").onclick = () => draw(false);
