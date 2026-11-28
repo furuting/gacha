@@ -59,7 +59,7 @@ function draw(first) {
   $("meta").firstChild.textContent = rare;
   $("meta").append(set);
   const text = "ロルカナ全カードガチャで《" + name + (ver ? "－" + ver : "") + "》（" + rare + "）が出た！";
-  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(BASE + "s/" + file + ".html");
+  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(text + "\n" + BASE + "s/" + file + ".html\n@samemau_lorcana");
 }
 fetch("cards.json").then(r => r.json()).then(d => { cards = d; draw(true); });
 $("again").onclick = () => draw(false);
