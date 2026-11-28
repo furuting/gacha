@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ディズニーアトラクションガチャ</title>
+<meta property="og:title" content="ディズニーアトラクションガチャ｜ランド・シー全71から1つ">
+<meta property="og:description" content="押すたびに、東京ディズニーランド・シーのアトラクションがランダムで1つ。次のインパで乗るのはこれ！">
+<meta property="og:image" content="https://furuting.github.io/gacha/tdr/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ディズニーアトラクションガチャ｜ランド・シー全71から1つ">
+<meta name="twitter:image" content="https://furuting.github.io/gacha/tdr/card.png">
+<style>
+  :root { --ink:#1f2a44; --sub:#6c7590; --land:#e2477a; --sea:#1f7fb8; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:linear-gradient(180deg, #fff1f6, #eef6ff 60%);
+         color:var(--ink); font-family:"Hiragino Sans","Yu Gothic",sans-serif; text-align:center; padding:20px 16px 40px; }
+  h1 { font-size:20px; margin:4px 0 12px; }
+  .tabs { display:inline-flex; background:#fff; border-radius:999px; padding:4px; box-shadow:0 2px 8px rgba(0,0,0,.08); margin-bottom:16px; }
+  .tabs button { border:0; background:none; padding:8px 14px; border-radius:999px; font-size:14px; font-weight:700; color:var(--sub); cursor:pointer; }
+  .tabs button.on { background:var(--ink); color:#fff; }
+  .pic { width:min(92vw,520px); aspect-ratio:16/9; margin:0 auto; border-radius:16px; overflow:hidden;
+         background:#fff; box-shadow:0 10px 30px rgba(40,60,120,.2); }
+  .pic img { width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .4s; }
+  .pic img.on { opacity:1; }
+  .park { display:inline-block; margin-top:16px; font-size:12px; font-weight:700; color:#fff; padding:3px 10px; border-radius:999px; }
+  .area { font-size:13px; color:var(--sub); margin-top:6px; }
+  .name { font-size:24px; font-weight:800; margin:2px 0 6px; }
+  .text { font-size:15px; color:#44506e; max-width:460px; margin:0 auto; line-height:1.7; }
+  .go { margin-top:18px; font-size:18px; font-weight:700; padding:14px 40px; border:0; border-radius:999px;
+        background:var(--ink); color:#fff; cursor:pointer; }
+  .links { margin-top:16px; font-size:13px; display:flex; gap:18px; justify-content:center; flex-wrap:wrap; }
+  a { color:var(--sub); }
+  small { display:block; margin-top:22px; color:#9aa2b8; font-size:11px; line-height:1.6; }
+</style>
+</head>
+<body>
+<h1>ディズニーアトラクションガチャ</h1>
+<div class="tabs" id="tabs">
+  <button data-p="" class="on">ランド＋シー</button>
+  <button data-p="東京ディズニーランド">ランド</button>
+  <button data-p="東京ディズニーシー">シー</button>
+</div>
+<div class="pic"><img id="img" alt=""></div>
+<span class="park" id="park"></span>
+<div class="area" id="area">　</div>
+<div class="name" id="name">　</div>
+<div class="text" id="text"></div>
+<button class="go" id="again">もう1回引く</button>
+<div class="links">
+  <a id="more" target="_blank" rel="noopener">公式でくわしく見る</a>
+  <a id="share" target="_blank" rel="noopener">出たアトラクションをXでポスト</a>
+</div>
+<small>東京ディズニーリゾート公式サイトのアトラクション一覧からランダムに1つ。休止中のものも含みます。<br>画像・説明は公式サイトのものです。非公式のファンメイドページです。© Disney</small>
+<script>
+let all = [], filter = "";
+const $ = id => document.getElementById(id);
+function draw() {
+  const pool = filter ? all.filter(a => a.park === filter) : all;
+  const a = pool[Math.floor(Math.random() * pool.length)];
+  const img = $("img");
+  img.classList.remove("on");
+  img.onload = () => img.classList.add("on");
+  img.src = a.img;
+  img.alt = a.name;
+  const land = a.park.includes("ランド");
+  $("park").textContent = land ? "ディズニーランド" : "ディズニーシー";
+  $("park").style.background = land ? "var(--land)" : "var(--sea)";
+  $("area").textContent = a.area;
+  $("name").textContent = a.name;
+  $("text").textContent = a.text;
+  $("more").href = a.url;
+  const t = "ディズニーアトラクションガチャで「" + a.name + "」（" + $("park").textContent + "）が出た！次のインパで乗る🎢";
+  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(t) + "&url=" + encodeURIComponent(location.href.split("?")[0]);
+}
+$("tabs").onclick = e => {
+  if (!e.target.dataset || e.target.tagName !== "BUTTON") return;
+  filter = e.target.dataset.p;
+  [...$("tabs").children].forEach(b => b.classList.toggle("on", b === e.target));
+  draw();
+};
+fetch("attractions.json").then(r => r.json()).then(d => { all = d; draw(); });
+$("again").onclick = draw;
+</script>
+</body>
+</html>
