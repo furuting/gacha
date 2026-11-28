@@ -36,11 +36,6 @@
 </head>
 <body>
 <h1>ディズニーアトラクションガチャ</h1>
-<div class="tabs" id="tabs">
-  <button data-p="" class="on">ランド＋シー</button>
-  <button data-p="東京ディズニーランド">ランド</button>
-  <button data-p="東京ディズニーシー">シー</button>
-</div>
 <div class="pic"><img id="img" alt=""></div>
 <span class="park" id="park"></span>
 <div class="area" id="area">　</div>
@@ -53,11 +48,10 @@
 </div>
 <small>東京ディズニーリゾート公式サイトのアトラクション一覧からランダムに1つ。休止中のものも含みます。<br>画像・説明は公式サイトのものです。非公式のファンメイドページです。© Disney</small>
 <script>
-let all = [], filter = "";
+let all = [];
 const $ = id => document.getElementById(id);
 function draw() {
-  const pool = filter ? all.filter(a => a.park === filter) : all;
-  const a = pool[Math.floor(Math.random() * pool.length)];
+  const a = all[Math.floor(Math.random() * all.length)];
   const img = $("img");
   img.classList.remove("on");
   img.onload = () => img.classList.add("on");
@@ -73,12 +67,6 @@ function draw() {
   const t = "ディズニーアトラクションガチャで「" + a.name + "」（" + $("park").textContent + "）が出た！次のインパで乗る🎢";
   $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(t) + "&url=" + encodeURIComponent(location.href.split("?")[0]);
 }
-$("tabs").onclick = e => {
-  if (!e.target.dataset || e.target.tagName !== "BUTTON") return;
-  filter = e.target.dataset.p;
-  [...$("tabs").children].forEach(b => b.classList.toggle("on", b === e.target));
-  draw();
-};
 fetch("attractions.json").then(r => r.json()).then(d => { all = d; draw(); });
 $("again").onclick = draw;
 </script>
