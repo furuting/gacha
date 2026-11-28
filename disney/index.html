@@ -46,8 +46,11 @@
 <script>
 let chars = [];
 const $ = id => document.getElementById(id);
-function draw() {
-  const c = chars[Math.floor(Math.random() * chars.length)];
+const BASE = "https://furuting.github.io/gacha/disney/";
+const sid = c => { const p = c.url.replace(/\/$/, "").split("/"); return p[p.length - 3] + "-" + p[p.length - 1]; };
+function draw(first) {
+  const want = first && new URLSearchParams(location.search).get("c");
+  const c = (want && chars.find(x => sid(x) === want)) || chars[Math.floor(Math.random() * chars.length)];
   const img = $("img");
   img.classList.remove("on");
   img.onload = () => img.classList.add("on");
@@ -58,10 +61,10 @@ function draw() {
   $("desc").textContent = c.desc;
   $("more").href = c.url;
   const text = "ディズニーキャラクターガチャで「" + c.name + "」（" + c.film + "）が出た！";
-  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(location.href.split("?")[0]);
+  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(BASE + "s/" + sid(c) + ".html");
 }
-fetch("chars.json").then(r => r.json()).then(d => { chars = d; draw(); });
-$("again").onclick = draw;
+fetch("chars.json").then(r => r.json()).then(d => { chars = d; draw(true); });
+$("again").onclick = () => draw(false);
 </script>
 </body>
 </html>

@@ -44,8 +44,10 @@
 const IMG = "https://www.takaratomy.co.jp/products/disneylorcana/cardlist/img/card/";
 let cards = [];
 const $ = id => document.getElementById(id);
-function draw() {
-  const [file, name, ver, rare, set] = cards[Math.floor(Math.random() * cards.length)];
+const BASE = "https://furuting.github.io/gacha/lorcana/";
+function draw(first) {
+  const want = first && new URLSearchParams(location.search).get("c");
+  const [file, name, ver, rare, set] = (want && cards.find(c => c[0] === want)) || cards[Math.floor(Math.random() * cards.length)];
   const img = $("img");
   img.classList.remove("on");
   img.onload = () => img.classList.add("on");
@@ -57,10 +59,10 @@ function draw() {
   $("meta").firstChild.textContent = rare;
   $("meta").append(set);
   const text = "ロルカナ全カードガチャで《" + name + (ver ? "－" + ver : "") + "》（" + rare + "）が出た！";
-  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(location.href.split("?")[0]);
+  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(BASE + "s/" + file + ".html");
 }
-fetch("cards.json").then(r => r.json()).then(d => { cards = d; draw(); });
-$("again").onclick = draw;
+fetch("cards.json").then(r => r.json()).then(d => { cards = d; draw(true); });
+$("again").onclick = () => draw(false);
 </script>
 </body>
 </html>

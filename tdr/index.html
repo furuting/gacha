@@ -50,8 +50,11 @@
 <script>
 let all = [];
 const $ = id => document.getElementById(id);
-function draw() {
-  const a = all[Math.floor(Math.random() * all.length)];
+const BASE = "https://furuting.github.io/gacha/tdr/";
+const sid = a => a.url.replace(/\/$/, "").split("/").pop();
+function draw(first) {
+  const want = first && new URLSearchParams(location.search).get("c");
+  const a = (want && all.find(x => sid(x) === want)) || all[Math.floor(Math.random() * all.length)];
   const img = $("img");
   img.classList.remove("on");
   img.onload = () => img.classList.add("on");
@@ -65,10 +68,10 @@ function draw() {
   $("text").textContent = a.text;
   $("more").href = a.url;
   const t = "ディズニーアトラクションガチャで「" + a.name + "」（" + $("park").textContent + "）が出た！次のインパで乗る🎢";
-  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(t) + "&url=" + encodeURIComponent(location.href.split("?")[0]);
+  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(t) + "&url=" + encodeURIComponent(BASE + "s/" + sid(a) + ".html");
 }
-fetch("attractions.json").then(r => r.json()).then(d => { all = d; draw(); });
-$("again").onclick = draw;
+fetch("attractions.json").then(r => r.json()).then(d => { all = d; draw(true); });
+$("again").onclick = () => draw(false);
 </script>
 </body>
 </html>
