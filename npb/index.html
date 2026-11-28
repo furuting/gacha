@@ -1,0 +1,39 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プロ野球選手ガチャ</title>
+<meta property="og:title" content="プロ野球選手ガチャ｜12球団・全1,075人から1人">
+<meta property="og:description" content="押すたびに、12球団の選手からランダムで1人。NPB公式の選手ページ（写真・成績）に飛びます">
+<meta property="og:image" content="https://furuting.github.io/gacha/npb/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="プロ野球選手ガチャ｜12球団・全1,075人から1人">
+<meta name="twitter:image" content="https://furuting.github.io/gacha/npb/card.png">
+<style>
+  body { font-family:sans-serif; background:#0d3b1e; color:#fff; margin:0; height:100vh;
+         display:flex; align-items:center; justify-content:center; text-align:center; padding:0 16px; }
+  .spin { font-size:44px; display:inline-block; animation:s .8s linear infinite; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  .who { font-size:22px; font-weight:700; margin-top:10px; min-height:1.4em; }
+  small { color:#9fc9ad; display:block; margin-top:16px; line-height:1.7; }
+  a { color:#ffe28a; }
+</style>
+</head>
+<body>
+<div>
+  <div class="spin">⚾</div>
+  <p class="who" id="who">選手を選んでいます…</p>
+  <small>NPB公式の選手ページへ移動します<br><a id="go" href="https://npb.jp/bis/teams/">移動しないときはこちら</a></small>
+</div>
+<script>
+fetch("players.json").then(r => r.json()).then(ps => {
+  const p = ps[Math.floor(Math.random() * ps.length)];
+  const url = "https://npb.jp/bis/players/" + p.id + ".html";
+  document.getElementById("who").textContent = p.team + "　" + (p.no ? "#" + p.no + "　" : "") + p.name;
+  document.getElementById("go").href = url;
+  setTimeout(() => location.replace(url), 700);
+}).catch(() => location.replace("https://npb.jp/bis/teams/"));
+</script>
+</body>
+</html>

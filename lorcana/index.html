@@ -1,0 +1,66 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ロルカナ全カードガチャ</title>
+<meta property="og:title" content="ロルカナ全カードガチャ｜日本語版2,816枚から1枚">
+<meta property="og:description" content="押すたびに、日本で出ているディズニー・ロルカナのカードがランダムで1枚出ます">
+<meta property="og:image" content="https://furuting.github.io/gacha/lorcana/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ロルカナ全カードガチャ｜日本語版2,816枚から1枚">
+<meta name="twitter:image" content="https://furuting.github.io/gacha/lorcana/card.png">
+<style>
+  :root { --bg:#0f1530; --ink:#f3e7c4; --gold:#d8b25a; --sub:#9aa3c7; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:radial-gradient(circle at 50% 20%, #26306a, var(--bg) 70%);
+         color:var(--ink); font-family:"Hiragino Sans","Yu Gothic",sans-serif; text-align:center; padding:20px 16px 40px; }
+  h1 { font-size:20px; margin:4px 0 14px; color:var(--gold); letter-spacing:.05em; }
+  .card { width:min(86vw,360px); aspect-ratio:734/1024; margin:0 auto; border-radius:14px; overflow:hidden;
+          box-shadow:0 10px 40px rgba(0,0,0,.5); background:#1b2350; }
+  .card img { width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .4s; }
+  .card img.on { opacity:1; }
+  .name { font-size:20px; font-weight:700; margin:16px 0 2px; }
+  .ver { font-size:15px; color:var(--sub); min-height:1.2em; }
+  .meta { font-size:13px; color:var(--sub); margin-top:6px; }
+  .rare { color:var(--gold); font-weight:700; }
+  button { margin-top:18px; font-size:18px; font-weight:700; padding:14px 40px; border:0; border-radius:999px;
+           background:var(--gold); color:#1a1a1a; cursor:pointer; }
+  .links { margin-top:16px; font-size:13px; }
+  a { color:var(--sub); }
+  small { display:block; margin-top:22px; color:#6d76a0; font-size:11px; line-height:1.6; }
+</style>
+</head>
+<body>
+<h1>ロルカナ全カードガチャ</h1>
+<div class="card"><img id="img" alt=""></div>
+<div class="name" id="name">　</div>
+<div class="ver" id="ver"></div>
+<div class="meta" id="meta"></div>
+<button id="again">もう1回引く</button>
+<div class="links"><a id="share" target="_blank" rel="noopener">引いたカードをXでポスト</a></div>
+<small>日本語版の全カードからランダムに1枚。カード画像はタカラトミー公式カードリストのものです。<br>非公式のファンメイドページです。© Disney</small>
+<script>
+const IMG = "https://www.takaratomy.co.jp/products/disneylorcana/cardlist/img/card/";
+let cards = [];
+const $ = id => document.getElementById(id);
+function draw() {
+  const [file, name, ver, rare, set] = cards[Math.floor(Math.random() * cards.length)];
+  const img = $("img");
+  img.classList.remove("on");
+  img.onload = () => img.classList.add("on");
+  img.src = IMG + file + ".png";
+  img.alt = name + (ver ? "－" + ver : "");
+  $("name").textContent = name;
+  $("ver").textContent = ver;
+  $("meta").innerHTML = '<span class="rare"></span>　' ;
+  $("meta").firstChild.textContent = rare;
+  $("meta").append(set);
+  const text = "ロルカナ全カードガチャで《" + name + (ver ? "－" + ver : "") + "》（" + rare + "）が出た！";
+  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(location.href.split("?")[0]);
+}
+fetch("cards.json").then(r => r.json()).then(d => { cards = d; draw(); });
+$("again").onclick = draw;
+</script>
+</body>
+</html>
