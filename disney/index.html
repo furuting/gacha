@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ディズニーキャラクターガチャ</title>
+<meta property="og:title" content="ディズニーキャラクターガチャ｜40作品・281キャラから1人">
+<meta property="og:description" content="押すたびに、ディズニーのキャラクターがランダムで1人。今日のあなたのキャラは？">
+<meta property="og:image" content="https://furuting.github.io/gacha/disney/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ディズニーキャラクターガチャ｜40作品・281キャラから1人">
+<meta name="twitter:image" content="https://furuting.github.io/gacha/disney/card.png">
+<style>
+  :root { --bg:#fff8ef; --ink:#2a2140; --accent:#e2477a; --sub:#7a7290; --card:#ffffff; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:linear-gradient(180deg, #ffe9f1, var(--bg) 40%, #eef4ff);
+         color:var(--ink); font-family:"Hiragino Sans","Yu Gothic",sans-serif; text-align:center; padding:20px 16px 40px; }
+  h1 { font-size:20px; margin:4px 0 14px; color:var(--accent); letter-spacing:.05em; }
+  .pic { width:min(80vw,340px); aspect-ratio:1; margin:0 auto; border-radius:50%; overflow:hidden;
+         background:var(--card); box-shadow:0 10px 30px rgba(120,80,140,.25); border:6px solid #fff; }
+  .pic img { width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .4s; }
+  .pic img.on { opacity:1; }
+  .film { font-size:13px; color:var(--sub); margin-top:16px; }
+  .name { font-size:26px; font-weight:800; margin:2px 0 8px; }
+  .desc { max-width:460px; margin:0 auto; font-size:14px; line-height:1.8; text-align:left; color:#4a4260;
+          display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+  button { margin-top:18px; font-size:18px; font-weight:700; padding:14px 40px; border:0; border-radius:999px;
+           background:var(--accent); color:#fff; cursor:pointer; box-shadow:0 6px 16px rgba(226,71,122,.35); }
+  .links { margin-top:16px; font-size:13px; display:flex; gap:18px; justify-content:center; flex-wrap:wrap; }
+  a { color:var(--sub); }
+  small { display:block; margin-top:22px; color:#a39cb8; font-size:11px; line-height:1.6; }
+</style>
+</head>
+<body>
+<h1>ディズニーキャラクターガチャ</h1>
+<div class="pic"><img id="img" alt=""></div>
+<div class="film" id="film">　</div>
+<div class="name" id="name">　</div>
+<div class="desc" id="desc"></div>
+<button id="again">もう1回引く</button>
+<div class="links">
+  <a id="more" target="_blank" rel="noopener">公式でくわしく見る</a>
+  <a id="share" target="_blank" rel="noopener">出たキャラをXでポスト</a>
+</div>
+<small>ディズニー公式「ディズニーキャラクター」に載っているキャラクターからランダムに1人。<br>画像・紹介文は公式サイトのものです。非公式のファンメイドページです。© Disney</small>
+<script>
+let chars = [];
+const $ = id => document.getElementById(id);
+function draw() {
+  const c = chars[Math.floor(Math.random() * chars.length)];
+  const img = $("img");
+  img.classList.remove("on");
+  img.onload = () => img.classList.add("on");
+  img.src = c.img;
+  img.alt = c.name;
+  $("film").textContent = c.film;
+  $("name").textContent = c.name;
+  $("desc").textContent = c.desc;
+  $("more").href = c.url;
+  const text = "ディズニーキャラクターガチャで「" + c.name + "」（" + c.film + "）が出た！";
+  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(location.href.split("?")[0]);
+}
+fetch("chars.json").then(r => r.json()).then(d => { chars = d; draw(); });
+$("again").onclick = draw;
+</script>
+</body>
+</html>
