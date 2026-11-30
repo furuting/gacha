@@ -161,6 +161,7 @@ h1 { font-size:17px; margin:0; color:var(--gold); letter-spacing:.06em; }
 .sum { white-space:pre-line; text-align:center; font-size:13px; color:var(--sub); margin-top:14px; min-height:1.3em; line-height:1.6; }
 
 #zukan, #guide { justify-content:flex-start; }
+#guide { background:#060816; }
 .zhead { width:100%; max-width:640px; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
 .zgrid { width:100%; max-width:640px; display:grid; grid-template-columns:repeat(auto-fill, minmax(70px,1fr)); gap:6px; }
 .zgrid div { aspect-ratio:734/1024; border-radius:5px; background:#161c3d; overflow:hidden; display:flex; align-items:center; justify-content:center; color:#2e3768; font-size:20px; }
@@ -285,16 +286,17 @@ small.note a { color:#6d76a0; }
   </div>
   <div class="zhead" style="margin-top:14px"><b>5パックポーカーの役（強い順）</b></div>
   <div class="glist" id="rulesList">
-    <div><span>5パック開けて、好きな1枚だけ新しいパックと交換できます（1回だけ）。全カードパックで遊びます。<br>「作品」がそろうとペア、「レアリティ」でフラッシュとストレート。強さはこのガチャでの出にくさの順です。</span></div>
-    <div><b>ロイヤル</b><span>5枚ともレジェンダリー以上</span></div>
-    <div><b>ファイブカード</b><span>5枚とも同じ作品</span></div>
-    <div><b>フォーカード</b><span>同じ作品が4枚</span></div>
-    <div><b>フルハウス</b><span>同じ作品3枚＋別の作品2枚</span></div>
-    <div><b>スリーカード</b><span>同じ作品が3枚</span></div>
-    <div><b>ツーペア</b><span>同じ作品2枚が2組</span></div>
-    <div><b>ストレート</b><span>レアリティが5段つづき（例：コモン・アンコモン・レア・スーパーレア・レジェンダリー）</span></div>
-    <div><b>フラッシュ</b><span>5枚とも同じレアリティ</span></div>
-    <div><b>ワンペア</b><span>同じ作品が2枚</span></div>
+    <div><span>5パック開けて、好きな1枚だけ新しいパックと交換できます（1回だけ）。<br>インクの色がマーク、コストが数字です。2色のカードはどちらの色として数えてもOK。</span></div>
+    <div><b>ロイヤルストレートフラッシュ</b><span>同じ色で、コスト6・7・8・9・10</span></div>
+    <div><b>ストレートフラッシュ</b><span>同じ色で、コストが5つつづき</span></div>
+    <div><b>ファイブカード</b><span>同じコストが5枚</span></div>
+    <div><b>フォーカード</b><span>同じコストが4枚</span></div>
+    <div><b>フルハウス</b><span>同じコスト3枚＋別の同じコスト2枚</span></div>
+    <div><b>フラッシュ</b><span>5枚とも同じ色</span></div>
+    <div><b>ストレート</b><span>コストが5つつづき（例：2・3・4・5・6）</span></div>
+    <div><b>スリーカード</b><span>同じコストが3枚</span></div>
+    <div><b>ツーペア</b><span>同じコスト2枚が2組</span></div>
+    <div><b>ワンペア</b><span>同じコストが2枚</span></div>
   </div>
 </div>
 
@@ -516,26 +518,34 @@ async function open10(d, c) {
   else { if (r >= 4) flash(COLOR[c[3]]); d.classList.add("show"); }
 }
 // 5パックポーカー：5枚開けて、1枚だけ新しいパックと交換して役を作る
-// 役：作品がそろうとペア系、レアリティでフラッシュ／ストレート
+// 役：インクの色がマーク、コストが数字。2色のカードはどちらの色として数えてもよい
+// ink.json … カードID → "インク頭文字＋コスト"（例 "RS3" = ルビー／サファイアの3）。Lorcastのデータから作成
+const INK = { A:"アンバー", M:"アメジスト", E:"エメラルド", R:"ルビー", S:"サファイア", T:"スチール" };
+let inkData = {};
+const inkOf = c => (inkData[c[0]] || "").replace(/\d+/, "");
+const costOf = c => +((inkData[c[0]] || "0").match(/\d+/)[0]);
 function hand(cs) {
-  const rs = cs.map(rank), all = [0, 1, 2, 3, 4];
-  if (rs.every(r => r >= 4)) return { name:"ロイヤル", lv:9, detail:"5枚ともレジェンダリー以上", hit:all };
+  const all = [0, 1, 2, 3, 4], cost = cs.map(costOf), inks = cs.map(inkOf);
+  const fl = Object.keys(INK).find(k => inks.every(i => i.includes(k)));   // 5枚に共通する色
+  const u = [...new Set(cost)].sort((a, b) => a - b);
+  const st = u.length === 5 && u[4] - u[0] === 4;
+  const range = "コスト" + u[0] + "〜" + u[4];
+  if (st && fl) return u[0] === 6 ? { name:"ロイヤルストレートフラッシュ", lv:10, detail:INK[fl] + "で" + range, hit:all }
+                                  : { name:"ストレートフラッシュ", lv:9, detail:INK[fl] + "で" + range, hit:all };
   const g = {};
-  cs.forEach((c, i) => { if (c[5]) (g[c[5]] ||= []).push(i); });
-  const v = Object.entries(g).sort((a, b) => b[1].length - a[1].length);
-  const n1 = v[0] ? v[0][1].length : 0, n2 = v[1] ? v[1][1].length : 0;
+  cost.forEach((x, i) => (g[x] ||= []).push(i));
+  const v = Object.entries(g).sort((a, b) => b[1].length - a[1].length || b[0] - a[0]);
+  const n1 = v[0][1].length, n2 = v[1] ? v[1][1].length : 0;
   const pairs = v.filter(e => e[1].length >= 2);
-  const desc = pairs.map(e => e[0] + "×" + e[1].length).join("・");
+  const desc = pairs.map(e => "コスト" + e[0] + "×" + e[1].length).join("・");
   const hit = pairs.flatMap(e => e[1]);
   if (n1 === 5) return { name:"ファイブカード", lv:8, detail:desc, hit };
   if (n1 === 4) return { name:"フォーカード", lv:7, detail:desc, hit };
   if (n1 === 3 && n2 === 2) return { name:"フルハウス", lv:6, detail:desc, hit };
-  // 強さは実際の出にくさの順（フラッシュはほぼ「5枚ともコモン」なのでスリーカードより出やすい）
-  if (n1 === 3) return { name:"スリーカード", lv:5, detail:desc, hit };
-  if (n1 === 2 && n2 === 2) return { name:"ツーペア", lv:4, detail:desc, hit };
-  const u = [...new Set(rs)].sort((a, b) => a - b);
-  if (u.length === 5 && u[4] - u[0] === 4) return { name:"ストレート", lv:3, detail:"レアリティが5段つづき", hit:all };
-  if (u.length === 1) return { name:"フラッシュ", lv:2, detail:"5枚とも" + cs[0][3], hit:all };
+  if (fl) return { name:"フラッシュ", lv:5, detail:"5枚とも" + INK[fl], hit:all };
+  if (st) return { name:"ストレート", lv:4, detail:range, hit:all };
+  if (n1 === 3) return { name:"スリーカード", lv:3, detail:desc, hit };
+  if (n1 === 2 && n2 === 2) return { name:"ツーペア", lv:2, detail:desc, hit };
   if (n1 === 2) return { name:"ワンペア", lv:1, detail:desc, hit };
   return { name:"ブタ", lv:0, detail:"そろわなかった……", hit:[] };
 }
@@ -549,14 +559,14 @@ function showHand(final) {
   const h = hand(poker.cs), e = $("hand5");
   poker.flips.forEach((f, i) => f.classList.toggle("hit", h.hit.includes(i)));
   if (!final) {
-    e.className = "hand mid"; e.textContent = "いまの役：" + h.name;
+    e.className = "hand mid"; e.style.fontSize = ""; e.textContent = "いまの役：" + h.name;
     $("sum5").textContent = (h.lv ? h.detail + "\n" : "") + "交換したいカードを1枚えらんでね（1回だけ）";
     return h;
   }
   e.className = "hand"; void e.offsetWidth;
   e.className = "hand on" + (h.lv >= 6 ? " rb" : h.lv === 0 ? " lose" : "");
-  e.textContent = h.name;
-  if (h.lv >= 5) { flash("rgba(255,255,255,.9)"); confetti(); } else if (h.lv >= 3) flash("#f0bd45");
+  e.textContent = h.name; e.style.fontSize = h.name.length > 8 ? "22px" : "";
+  if (h.lv >= 5) { flash("rgba(255,255,255,.9)"); confetti(); } else if (h.lv >= 4) flash("#f0bd45");
   $("sum5").textContent = h.detail + (poker.swapped ? "" : "（交換なし）") + "\nカードを押すと大きく見られます";
   return h;
 }
@@ -626,7 +636,6 @@ function finish5() {
 }
 async function five() {
   if (busy) return; closeAll();
-  if (pack !== PACKS[0]) setPack(PACKS[0]);   // ポーカーは全カードパックで遊ぶ
   prepare(5); busy = true;
   $("lead").textContent = "5パックポーカー！" + ($("lead").classList.contains("hint") ? "　" + $("lead").textContent : "");
   await sleep(hinted() ? 1400 : 400); busy = false; go(true);
@@ -672,6 +681,7 @@ function fitPack() {
   $("pack").style.width = Math.max(70, Math.min(innerWidth * 0.5, 210, h * 5 / 8)) + "px";
 }
 addEventListener("resize", fitPack); fitPack();
+fetch("ink.json").then(r => r.json()).then(d => { inkData = d; });
 fetch("../cards.json").then(r => r.json()).then(d => {
   cards = d;
   PACKS.forEach(p => {
