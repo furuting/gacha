@@ -182,7 +182,7 @@ h1 { font-size:17px; margin:0; color:var(--gold); letter-spacing:.06em; }
   .main { padding:12px 0; font-size:16px; }
 }
 /* 5パックポーカー */
-.grid5 { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; width:min(96vw,640px); margin-top:14px; }
+.grid5 { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; width:100%; max-width:640px; padding:0 4px; margin-top:14px; }
 .grid5 .flip { width:100%; transition:transform .25s, opacity .4s; }
 .grid5 .flip .face { box-shadow:0 0 0 2px var(--c), 0 0 16px var(--c); }
 .grid5 .flip.hit .face { box-shadow:0 0 0 3px #ffe07a, 0 0 24px #ffe07a; }
@@ -257,7 +257,7 @@ small.note a { color:#6d76a0; }
   <div class="grid5" id="g5"></div>
   <div class="sum" id="sum5"></div>
   <div class="btns" id="swapBar">
-    <button class="b1" id="swap" disabled>えらんだ1枚を交換</button>
+    <button class="b1" id="swap" disabled>交換するカードをえらぶ</button>
     <button class="b2" id="stay">交換しない</button>
   </div>
   <div class="btns" id="btns5">
@@ -286,7 +286,7 @@ small.note a { color:#6d76a0; }
   </div>
   <div class="zhead" style="margin-top:14px"><b>5パックポーカーの役（強い順）</b></div>
   <div class="glist" id="rulesList">
-    <div><span>5パック開けて、好きな1枚だけ新しいパックと交換できます（1回だけ）。<br>インクの色がマーク、コストが数字です。2色のカードはどちらの色として数えてもOK。</span></div>
+    <div><span>5パック開けて、好きなカードを何枚でも新しいパックと交換できます（交換は1回だけ）。<br>インクの色がマーク、コストが数字です。2色のカードはどちらの色として数えてもOK。</span></div>
     <div><b>ロイヤルストレートフラッシュ</b><span>同じ色で、コスト6・7・8・9・10</span></div>
     <div><b>ストレートフラッシュ</b><span>同じ色で、コストが5つつづき</span></div>
     <div><b>ファイブカード</b><span>同じコストが5枚</span></div>
@@ -517,7 +517,7 @@ async function open10(d, c) {
   if (r >= 6) { flash("rgba(255,255,255,.9)"); await sleep(200); d.classList.add("show"); confetti(); await sleep(500); }
   else { if (r >= 4) flash(COLOR[c[3]]); d.classList.add("show"); }
 }
-// 5パックポーカー：5枚開けて、1枚だけ新しいパックと交換して役を作る
+// 5パックポーカー：5枚開けて、選んだカード（何枚でも）を新しいパックと1回だけ交換して役を作る
 // 役：インクの色がマーク、コストが数字。2色のカードはどちらの色として数えてもよい
 // ink.json … カードID → "インク頭文字＋コスト"（例 "RS3" = ルビー／サファイアの3）。Lorcastのデータから作成
 const INK = { A:"アンバー", M:"アメジスト", E:"エメラルド", R:"ルビー", S:"サファイア", T:"スチール" };
@@ -560,19 +560,19 @@ function showHand(final) {
   poker.flips.forEach((f, i) => f.classList.toggle("hit", h.hit.includes(i)));
   if (!final) {
     e.className = "hand mid"; e.style.fontSize = ""; e.textContent = "いまの役：" + h.name;
-    $("sum5").textContent = (h.lv ? h.detail + "\n" : "") + "交換したいカードを1枚えらんでね（1回だけ）";
+    $("sum5").textContent = (h.lv ? h.detail + "\n" : "") + "交換したいカードをタップ（何枚でも・交換は1回だけ）";
     return h;
   }
   e.className = "hand"; void e.offsetWidth;
   e.className = "hand on" + (h.lv >= 6 ? " rb" : h.lv === 0 ? " lose" : "");
   e.textContent = h.name; e.style.fontSize = h.name.length > 8 ? "22px" : "";
   if (h.lv >= 5) { flash("rgba(255,255,255,.9)"); confetti(); } else if (h.lv >= 4) flash("#f0bd45");
-  $("sum5").textContent = h.detail + (poker.swapped ? "" : "（交換なし）") + "\nカードを押すと大きく見られます";
+  $("sum5").textContent = h.detail + (poker.swapped ? "（" + poker.swapped + "枚交換）" : "（交換なし）") + "\nカードを押すと大きく見られます";
   return h;
 }
 async function reveal5(cs, o) {
   const g = $("g5"); g.innerHTML = "";
-  poker = { cs: [...cs], sel: -1, phase: "open", swapped: false, news: cs.map(c => !got.has(c[0])) };
+  poker = { cs: [...cs], sel: new Set(), phase: "open", swapped: false, news: cs.map(c => !got.has(c[0])) };
   poker.flips = cs.map((c, i) => {
     const d = mkFlip(); skin(d, c, o);
     d.onclick = () => tap5(i);
@@ -581,7 +581,7 @@ async function reveal5(cs, o) {
   $("hand5").className = "hand"; $("hand5").textContent = "";
   $("sum5").textContent = "";
   $("swapBar").style.display = "none"; $("btns5").style.display = "none";
-  $("swap").disabled = true;
+  $("swap").disabled = true; $("swap").textContent = "交換するカードをえらぶ";
   $("ov5").classList.add("on");
   cs.forEach(c => got.add(c[0])); save(); progress();
   await sleep(700);
@@ -599,34 +599,44 @@ function tap5(i) {
   if (!d.classList.contains("show")) return;
   if (poker.phase === "done") return show1(poker.cs[i], poker.news[i]);
   if (poker.phase !== "pick") return;
-  poker.sel = poker.sel === i ? -1 : i;
-  poker.flips.forEach((f, j) => f.classList.toggle("sel", j === poker.sel));
-  $("swap").disabled = poker.sel < 0;
+  poker.sel.has(i) ? poker.sel.delete(i) : poker.sel.add(i);   // 何枚でも選べる。もう一度押すと外す
+  d.classList.toggle("sel", poker.sel.has(i));
+  const n = poker.sel.size;
+  $("swap").disabled = !n;
+  $("swap").textContent = n ? "えらんだ" + n + "枚を交換" : "交換するカードをえらぶ";
 }
 async function doSwap() {
-  if (!poker || poker.phase !== "pick" || poker.sel < 0) return;
-  poker.phase = "swap"; poker.swapped = true;
+  if (!poker || poker.phase !== "pick" || !poker.sel.size) return;
+  poker.phase = "swap"; poker.swapped = poker.sel.size;
   $("swapBar").style.display = "none";
-  const i = poker.sel, d = poker.flips[i];
-  d.classList.remove("sel", "hit"); d.classList.add("out");
-  $("hand5").className = "hand mid"; $("hand5").textContent = "新しいパックを開けています……";
+  const idx = [...poker.sel].sort((a, b) => a - b);
+  idx.forEach(i => { poker.flips[i].classList.remove("sel", "hit"); poker.flips[i].classList.add("out"); });
+  poker.flips.forEach(f => f.classList.remove("hit"));
+  $("hand5").className = "hand mid"; $("hand5").textContent = "新しいパックを" + idx.length + "つ開けています……";
   $("sum5").textContent = "";
   await sleep(500);
-  const c = pick();
-  poker.cs[i] = c; poker.news[i] = !got.has(c[0]);
-  skin(d, c, omen(rank(c)));
-  new Image().src = IMG + c[0] + ".png";
+  for (const i of idx) {   // 交換するぶんだけ新しいパックを開けて、裏向きで戻す
+    const c = pick(), d = poker.flips[i];
+    poker.cs[i] = c; poker.news[i] = !got.has(c[0]);
+    skin(d, c, omen(rank(c)));
+    new Image().src = IMG + c[0] + ".png";
+    got.add(c[0]);
+  }
+  save(); progress();
   await sleep(700);
-  d.classList.remove("out");
-  got.add(c[0]); save(); progress();
-  await sleep(/bg-/.test(d.className) ? 1800 : 800);
-  await open10(d, c);
+  for (const i of idx) { poker.flips[i].classList.remove("out"); await sleep(120); }
   await sleep(500);
+  for (const i of idx) {   // 1枚ずつめくる
+    const d = poker.flips[i];
+    await sleep(/bg-/.test(d.className) ? 1500 : 350);
+    await open10(d, poker.cs[i]);
+  }
+  await sleep(600);
   finish5();
 }
 function finish5() {
   if (!poker || poker.phase === "done") return;
-  poker.phase = "done"; poker.sel = -1;
+  poker.phase = "done"; poker.sel.clear();
   poker.flips.forEach(f => f.classList.remove("sel"));
   $("swapBar").style.display = "none";
   const h = showHand(true), b = best(poker.cs);
