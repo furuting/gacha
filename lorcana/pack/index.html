@@ -155,6 +155,16 @@ h1 { font-size:17px; margin:0; color:var(--gold); letter-spacing:.06em; }
 .glist b { display:block; margin-bottom:4px; }
 .glist span { font-size:12px; color:var(--sub); line-height:1.6; }
 .lv { display:inline-block; font-size:11px; padding:1px 8px; border-radius:6px; margin-right:6px; font-weight:800; color:#14101f; }
+/* 縦が短い画面（Xのアプリ内ブラウザなど）は詰める */
+@media (max-height:700px) {
+  .tabs { margin:8px 0 0; flex-wrap:nowrap; }
+  #tabs .tab { padding:5px 9px; font-size:0; }
+  #tabs .tab b { font-size:12px; }
+  .lead { margin-top:4px; }
+  .rates { display:none; }
+  .progress { margin-bottom:8px; }
+  .main { padding:12px 0; font-size:16px; }
+}
 small.note { display:block; margin-top:8px; color:#5a628a; font-size:10px; text-align:center; line-height:1.6; }
 small.note a { color:#6d76a0; }
 </style>
@@ -483,6 +493,12 @@ $("ten").onclick = ten10;
 $("openZukan").onclick = () => zukan(pack);
 $("openGuide").onclick = () => $("guide").classList.add("on");
 
+// パックは空いている高さに収める（Xのアプリ内ブラウザなど縦が短い画面でかぶらないように）
+function fitPack() {
+  const h = $("stage").clientHeight * 0.86;
+  $("pack").style.width = Math.max(70, Math.min(innerWidth * 0.5, 210, h * 5 / 8)) + "px";
+}
+addEventListener("resize", fitPack); fitPack();
 fetch("../cards.json").then(r => r.json()).then(d => {
   cards = d;
   PACKS.forEach(p => {
@@ -492,6 +508,7 @@ fetch("../cards.json").then(r => r.json()).then(d => {
   });
   const q = new URLSearchParams(location.search);
   setPack(PACKS.find(p => p.id === q.get("p")) || PACKS[0]);
+  fitPack();
   const hi = cards.filter(c => rank(c) >= 3);
   $("wall").innerHTML = Array.from({ length: 70 }, () => '<img loading="lazy" src="' + IMG + rnd(hi)[0] + '.png" alt="">').join("");
   const want = q.get("c") && cards.find(c => c[0] === q.get("c"));
