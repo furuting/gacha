@@ -88,6 +88,21 @@ h1 { font-size:17px; margin:0; color:var(--gold); letter-spacing:.06em; }
 .ov { position:fixed; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; background:rgba(6,8,22,.95); z-index:10; padding:20px 16px; overflow:auto; }
 .ov.on { display:flex; }
 #ov1 { z-index:13; }   /* 10連・図鑑の上に大きく出す */
+.ov { justify-content:safe center; }
+/* 1枚表示のカードは、下の名前・ボタンぶんを残して画面の高さに収める（734/1024 がカードの縦横比） */
+#f1 { width:min(70vw, 320px, calc((100vh - 300px) * 0.717)); width:min(70vw, 320px, calc((100dvh - 300px) * 0.717)); min-width:150px; flex:none; }
+@media (max-height:700px) {
+  #ov1 { padding:10px 12px; }
+  #ov1 .big { height:30px; margin-bottom:4px; }
+  #ov1 .big.rb { font-size:26px; } #ov1 .big.gd { font-size:18px; }
+  #f1 { width:min(70vw, 320px, calc((100vh - 250px) * 0.717)); width:min(70vw, 320px, calc((100dvh - 250px) * 0.717)); }
+  #ov1 .info { margin-top:10px; }
+  #ov1 .nm { font-size:18px; margin:4px 0 0; }
+  #ov1 .wk { margin-top:4px; }
+  #ov1 .st { display:none; }
+  #ov1 .btns { margin-top:10px; }
+  #ov1 .btns a, #ov1 .btns button { padding:9px 16px; }
+}
 .flash { position:fixed; inset:0; pointer-events:none; opacity:0; z-index:14; }
 .flash.go { animation:flash .9s ease-out; }
 @keyframes flash { 0%{opacity:0} 15%{opacity:1} 100%{opacity:0} }
