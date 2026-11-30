@@ -287,19 +287,10 @@ function setPack(p) {
     : ks.map(r => r + " " + byRare[r].length + "枚").join(" / ") + "　から均等に";
   prepare(); progress();
 }
-const LIMIT = 30;
-const today = () => new Date().toLocaleDateString("ja-JP");
-function opened() { const d = JSON.parse(localStorage.getItem("lorcana-pack-day") || "{}"); return d.day === today() ? d.n : 0; }
-function useLeft(n) { localStorage.setItem("lorcana-pack-day", JSON.stringify({ day: today(), n: opened() + n })); }
-const left = () => Math.max(0, LIMIT - opened());
-function limitUI() {
-  const l = left();
-  $("one").disabled = l < 1; $("ten").disabled = l < 10;
-  $("one").textContent = l ? "1パック開ける（今日あと" + l + "）" : "今日はおしまい";
-  $("again").style.display = l ? "" : "none"; $("again10").style.display = l >= 10 ? "" : "none";
-  $("pack").style.opacity = l ? "" : ".35";
-  if (!l) { $("lead").className = "lead"; $("lead").textContent = "今日の30パックを開けきりました。また明日（0時に戻ります）"; }
-}
+// 1日の上限は廃止（2026-11-30）
+function useLeft() {}
+const left = () => Infinity;
+function limitUI() {}
 function progress() {
   limitUI();
   const n = pool.filter(c => got.has(c[0])).length;
