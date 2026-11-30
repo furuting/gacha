@@ -77,6 +77,7 @@ h1 { font-size:17px; margin:0; color:var(--gold); letter-spacing:.06em; }
 .rates { font-size:11px; color:#6d76a0; text-align:center; margin:4px 0 10px; line-height:1.6; }
 .actions { display:flex; gap:10px; width:100%; max-width:420px; }
 .main { flex:1; border:0; border-radius:999px; padding:15px 0; font-size:18px; font-weight:800; background:var(--gold); color:#1a1405; box-shadow:0 6px 24px rgba(216,178,90,.35); }
+.main:disabled, .ten:disabled { opacity:.4; }
 .ten { border:1px solid var(--gold); border-radius:999px; padding:0 18px; background:rgba(216,178,90,.1); color:var(--gold); font-weight:700; }
 
 .dust { position:fixed; width:5px; height:5px; border-radius:50%; z-index:12; pointer-events:none; animation:fall var(--d) ease-out forwards; }
@@ -139,7 +140,7 @@ h1 { font-size:17px; margin:0; color:var(--gold); letter-spacing:.06em; }
 .grid10 { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; width:min(94vw,560px); }
 .grid10 .flip { width:100%; }
 .grid10 .flip .face { box-shadow:0 0 0 2px var(--c), 0 0 16px var(--c); }
-.sum { text-align:center; font-size:13px; color:var(--sub); margin-top:14px; min-height:1.3em; line-height:1.6; }
+.sum { white-space:pre-line; text-align:center; font-size:13px; color:var(--sub); margin-top:14px; min-height:1.3em; line-height:1.6; }
 
 #zukan, #guide { justify-content:flex-start; }
 .zhead { width:100%; max-width:640px; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
@@ -185,8 +186,7 @@ small.note a { color:#6d76a0; }
   <div class="burst" id="burst"></div>
   <div class="big" id="big"></div>
   <div class="flip" id="f1"><div class="in"><div class="face"><img alt=""></div><div class="back"><div class="hex"><i>✦</i></div></div></div></div>
-  <div class="tap" id="tap">タップしてめくる</div>
-  <div class="info" id="info">
+    <div class="info" id="info">
     <span class="badge" id="badge"></span><span class="new" id="isnew">NEW</span>
     <div class="nm" id="nm"></div><div class="vr" id="vr"></div><div class="st" id="st"></div>
     <div class="btns">
@@ -201,7 +201,6 @@ small.note a { color:#6d76a0; }
   <div class="grid10" id="g10"></div>
   <div class="sum" id="sum"></div>
   <div class="btns" id="btns10">
-    <button class="b2" id="all10">ぜんぶめくる</button>
     <button class="b1" id="again10">もう10連</button>
     <a class="b2" id="share10" target="_blank" rel="noopener">Xでポスト</a>
     <button class="b2" data-close>閉じる</button>
@@ -258,9 +257,23 @@ function setPack(p) {
   const ks = ORDER.filter(r => byRare[r]);
   $("rates").textContent = p.weighted ? "出る確率　" + ks.map(r => r + " " + RATE[r] + "%").join(" / ")
     : ks.map(r => r + " " + byRare[r].length + "枚").join(" / ") + "　から均等に";
-  progress(); prepare();
+  prepare(); progress();
+}
+const LIMIT = 30;
+const today = () => new Date().toLocaleDateString("ja-JP");
+function opened() { const d = JSON.parse(localStorage.getItem("lorcana-pack-day") || "{}"); return d.day === today() ? d.n : 0; }
+function useLeft(n) { localStorage.setItem("lorcana-pack-day", JSON.stringify({ day: today(), n: opened() + n })); }
+const left = () => Math.max(0, LIMIT - opened());
+function limitUI() {
+  const l = left();
+  $("one").disabled = l < 1; $("ten").disabled = l < 10;
+  $("one").textContent = l ? "1パック開ける（今日あと" + l + "）" : "今日はおしまい";
+  $("again").style.display = l ? "" : "none"; $("again10").style.display = l >= 10 ? "" : "none";
+  $("pack").style.opacity = l ? "" : ".35";
+  if (!l) { $("lead").className = "lead"; $("lead").textContent = "今日の30パックを開けきりました。また明日（0時に戻ります）"; }
 }
 function progress() {
+  limitUI();
   const n = pool.filter(c => got.has(c[0])).length;
   $("progTxt").textContent = pack.pack + "　" + n + " / " + pool.length + " 枚";
   $("prog").style.width = (100 * n / pool.length) + "%";
@@ -296,6 +309,7 @@ function prepare(n) {
   $("lead").className = "lead" + (o.ribbon || o.rain || o.gold ? " hint" : "");
   $("lead").textContent = o.ribbon ? "……開け口の色がちがう？" : o.rain ? "パックが虹色にゆらめいている！" : o.gold ? "パックが金色に光っている" : o.tilt ? "なんだかパックが傾いている……" : "パックの上をなぞって開けよう";
   cs.forEach(c => { new Image().src = IMG + c[0] + ".png"; });
+  limitUI();
 }
 function dust(x, y, n, rainbow) {
   const cs = rainbow ? ["#ff7ab0","#ffe07a","#7affc6","#7ac8ff","#c47aff"] : ["#fff","#ffe9a8","#d8b25a"];
@@ -333,7 +347,7 @@ async function finishOpen() {
   p.classList.add("gone"); await sleep(300);
 }
 $("stage").addEventListener("pointerdown", e => {
-  if (busy || !next) return;
+  if (busy || !next || left() < next.cs.length) return;
   const r = $("pack").getBoundingClientRect();
   if (e.clientY > r.top + r.height * .35) return;
   drag = { x0: r.left, w: r.width, max: 0, last: 0 };
@@ -350,7 +364,8 @@ $("stage").addEventListener("pointermove", e => {
 $("stage").addEventListener("pointerup", () => { if (drag) { const m = drag.max; drag = null; if (m < .05) go(true); else $("cut").style.width = 0; } });
 
 async function go(auto) {
-  if (busy || !next) return; busy = true;
+  if (busy || !next || left() < next.cs.length) return; busy = true;
+  useLeft(next.cs.length);
   if (auto) await tearAuto();
   await finishOpen();
   if (next.cs.length === 10) await reveal10(next.cs, next.o); else await reveal1(next.cs[0], next.o);
@@ -390,19 +405,19 @@ async function flipBig(c) {   // めくった瞬間の演出
   if (r >= 6) { flash("rgba(255,255,255,.95)"); await sleep(250); }
   else if (r >= 4) flash(COLOR[c[3]]);
   $("f1").classList.add("show");
-  $("tap").style.display = "none";
   setTimeout(() => { tier(c); if (r >= 4) $("big").classList.add("on"); if (r >= 6) confetti(); }, r >= 6 ? 900 : 450);
   $("info").classList.add("on");
 }
 async function reveal1(c, o) {
   const isNew = !got.has(c[0]);
   $("burst").className = "burst"; $("big").className = "big"; $("big").textContent = "";
-  $("info").classList.remove("on"); $("tap").style.display = "";
+  $("info").classList.remove("on");
   skin($("f1"), c, o); fillInfo(c, isNew);
   $("ov1").classList.add("on");
   got.add(c[0]); save(); progress();
-  let done = false;
-  $("f1").onclick = () => { if (done) return; done = true; flipBig(c); };
+  const lit = /bg-/.test($("f1").className);
+  await sleep(lit ? 2200 : 1000);
+  await flipBig(c);
   prepare(); busy = false;
 }
 async function reveal10(cs, o) {
@@ -412,21 +427,22 @@ async function reveal10(cs, o) {
     const d = document.createElement("div"); d.className = "flip";
     d.innerHTML = '<div class="in"><div class="face"><img alt=""></div><div class="back"><div class="hex"><i>✦</i></div></div></div>';
     skin(d, c, o);
-    d.onclick = () => d.classList.contains("show") ? show1(c, news[i]) : open10(d, c);
+    d.onclick = () => { if (d.classList.contains("show")) show1(c, news[i]); };
     g.append(d); return d;
   });
   const b = best(cs), nNew = news.filter(Boolean).length;
-  $("sum").textContent = "カードを押してめくる（めくったカードを押すと大きく見られます）";
+  $("sum").textContent = "";
+  $("btns10").style.visibility = "hidden";
   $("share10").href = shareUrl("ロルカナ パック開封ガチャ（" + pack.pack + "）を10連！\nいちばん上は《" + full(b) + "》（" + b[3] + "）", b[0]);
-  $("all10").onclick = async () => { for (const [i, d] of flips.entries()) if (!d.classList.contains("show")) { await open10(d, cs[i]); await sleep(120); } };
   $("ov10").classList.add("on");
-  const check = setInterval(() => {
-    if (flips.every(d => d.classList.contains("show"))) {
-      clearInterval(check);
-      $("sum").textContent = "いちばん上は《" + full(b) + "》（" + b[3] + "）" + (nNew ? "　新しく図鑑に " + nNew + " 枚" : "");
-    }
-  }, 300);
   cs.forEach(c => got.add(c[0])); save(); progress();
+  await sleep(700);
+  for (const [i, d] of flips.entries()) {
+    await sleep(/bg-/.test(d.className) ? 1300 : 220);
+    await open10(d, cs[i]);
+  }
+  $("sum").textContent = "いちばん上は《" + full(b) + "》（" + b[3] + "）" + (nNew ? "　新しく図鑑に " + nNew + " 枚" : "") + "\nカードを押すと大きく見られます";
+  $("btns10").style.visibility = "";
   prepare(); busy = false;
 }
 async function open10(d, c) {
@@ -437,7 +453,7 @@ async function open10(d, c) {
 function show1(c, isNew) {   // 10連・図鑑の1枚を大きく
   skin($("f1"), c, null); $("f1").classList.add("show"); $("f1").onclick = null;
   tier(c); if (rank(c) >= 4) $("big").classList.add("on");
-  fillInfo(c, isNew); $("tap").style.display = "none"; $("info").classList.add("on");
+  fillInfo(c, isNew); $("info").classList.add("on");
   $("ov1").classList.add("on");
 }
 let zpack = PACKS[0];
@@ -456,7 +472,7 @@ $("zgrid").onclick = e => { const d = e.target.closest("[data-id]"); if (d) show
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest(".ov").classList.remove("on"));
 const closeAll = () => document.querySelectorAll(".ov").forEach(o => o.classList.remove("on"));
 const hinted = () => /h-/.test($("pack").className);
-async function ten10() { if (busy) return; closeAll(); prepare(10); busy = true; await sleep(hinted() ? 1400 : 400); busy = false; go(true); }
+async function ten10() { if (busy || left() < 10) return; closeAll(); prepare(10); busy = true; await sleep(hinted() ? 1400 : 400); busy = false; go(true); }
 $("again").onclick = () => { closeAll(); if (next.cs.length !== 1) prepare(1); };   // パックに戻って予告を見てから開ける
 $("again10").onclick = ten10;
 $("one").onclick = () => { if (busy) return; if (next.cs.length !== 1) prepare(1); go(true); };
