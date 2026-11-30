@@ -22,6 +22,8 @@
   .card img.on { opacity:1; }
   .name { font-size:20px; font-weight:700; margin:16px 0 2px; }
   .ver { font-size:15px; color:var(--sub); min-height:1.2em; }
+  .wk { display:inline-block; margin-top:8px; padding:3px 12px; border:1px solid rgba(216,178,90,.35); border-radius:999px; font-size:12px; color:var(--gold); }
+  .wk:empty { display:none; }
   .meta { font-size:13px; color:var(--sub); margin-top:6px; }
   .rare { color:var(--gold); font-weight:700; }
   button { margin-top:18px; font-size:18px; font-weight:700; padding:14px 40px; border:0; border-radius:999px;
@@ -36,6 +38,7 @@
 <div class="card"><img id="img" alt=""></div>
 <div class="name" id="name">　</div>
 <div class="ver" id="ver"></div>
+<div class="wk" id="wk"></div>
 <div class="meta" id="meta"></div>
 <button id="again">もう1回引く</button>
 <div class="links"><a id="share" target="_blank" rel="noopener">引いたカードをXでポスト</a><br><a href="pack/">パック開封ガチャ（演出つき）</a><br><a href="en/">English version</a></div>
@@ -47,7 +50,7 @@ const $ = id => document.getElementById(id);
 const BASE = "https://furuting.github.io/gacha/lorcana/";
 function draw(first) {
   const want = first && new URLSearchParams(location.search).get("c");
-  const [file, name, ver, rare, set] = (want && cards.find(c => c[0] === want)) || cards[Math.floor(Math.random() * cards.length)];
+  const [file, name, ver, rare, set, work] =(want && cards.find(c => c[0] === want)) || cards[Math.floor(Math.random() * cards.length)];
   const img = $("img");
   img.classList.remove("on");
   img.onload = () => img.classList.add("on");
@@ -55,6 +58,7 @@ function draw(first) {
   img.alt = name + (ver ? "－" + ver : "");
   $("name").textContent = name;
   $("ver").textContent = ver;
+  $("wk").textContent = work ? "作品：" + work : "";
   $("meta").innerHTML = '<span class="rare"></span>　' ;
   $("meta").firstChild.textContent = rare;
   $("meta").append(set);

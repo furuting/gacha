@@ -127,6 +127,8 @@ h1 { font-size:17px; margin:0; color:var(--gold); letter-spacing:.06em; }
 .new { display:inline-block; margin-left:6px; padding:3px 8px; border-radius:6px; font-size:11px; font-weight:800; background:#ff4b6e; color:#fff; }
 .nm { font-size:21px; font-weight:800; margin:8px 0 2px; }
 .vr { font-size:14px; color:var(--sub); min-height:1.2em; }
+.wk { display:inline-block; margin-top:8px; padding:3px 12px; border:1px solid var(--line); border-radius:999px; font-size:12px; color:var(--gold); }
+.wk:empty { display:none; }
 .st { font-size:12px; color:#6d76a0; margin-top:4px; }
 .btns { display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
 .btns a, .btns button { border-radius:999px; padding:11px 20px; font-size:14px; font-weight:700; text-decoration:none; }
@@ -189,7 +191,7 @@ small.note a { color:#6d76a0; }
   <div class="flip" id="f1"><div class="in"><div class="face"><img alt=""></div><div class="back"><div class="hex"><i>✦</i></div></div></div></div>
     <div class="info" id="info">
     <span class="badge" id="badge"></span><span class="new" id="isnew">NEW</span>
-    <div class="nm" id="nm"></div><div class="vr" id="vr"></div><div class="st" id="st"></div>
+    <div class="nm" id="nm"></div><div class="vr" id="vr"></div><div class="wk" id="wk"></div><div class="st" id="st"></div>
     <div class="btns">
       <button class="b1" id="again">もう1パック</button>
       <a class="b2" id="share" target="_blank" rel="noopener">Xでポスト</a>
@@ -395,7 +397,7 @@ function tier(c) {
 }
 function fillInfo(c, isNew) {
   $("badge").textContent = c[3]; $("isnew").style.display = isNew ? "" : "none";
-  $("nm").textContent = c[1]; $("vr").textContent = c[2]; $("st").textContent = c[4];
+  $("nm").textContent = c[1]; $("vr").textContent = c[2]; $("wk").textContent = c[5] ? "作品：" + c[5] : ""; $("st").textContent = c[4];
   $("share").href = shareUrl("ロルカナ パック開封ガチャ（" + pack.pack + "）で《" + full(c) + "》（" + c[3] + "）が出た！", c[0]);
 }
 function shareUrl(text, id) {
