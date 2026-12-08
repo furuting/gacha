@@ -49,7 +49,7 @@ header p{margin:0;font-size:14px;opacity:.85}
 .empty{padding:60px 0;text-align:center;color:var(--sub)}
 
 /* 拡大表示 */
-#zoom{position:fixed;inset:0;z-index:50;background:rgba(12,10,20,.94);display:none;flex-direction:column;color:#fff;touch-action:pan-y}
+#zoom{position:fixed;inset:0;z-index:50;background:rgba(12,10,20,.97);display:none;flex-direction:column;color:#fff;touch-action:pan-y}
 #zoom.show{display:flex}
 #zoom .top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:13px;opacity:.85;flex-shrink:0}
 #zoom .x{border:0;background:rgba(255,255,255,.12);color:#fff;width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer;line-height:1}
@@ -67,6 +67,12 @@ header p{margin:0;font-size:14px;opacity:.85}
 #zoom details{font-size:14px}
 #zoom summary{cursor:pointer;opacity:.85;font-size:13px}
 #zoom .txt{white-space:pre-wrap;background:rgba(255,255,255,.08);border-radius:10px;padding:10px 12px;margin-top:6px;line-height:1.7;max-height:30vh;overflow:auto}
+#zoom .en{font-size:12px;opacity:.6;margin-top:1px}
+#zoom .lang{display:flex;gap:6px;margin-top:6px}
+#zoom .lang button{font-family:inherit;font-size:12px;border:1px solid rgba(255,255,255,.3);background:none;color:#fff;border-radius:999px;padding:2px 10px;cursor:pointer}
+#zoom .lang button.on{background:#fff;color:#1d1b26}
+#zoom .txt b{font-weight:700}
+#zoom .txt b.ab{background:rgba(255,255,255,.9);color:#1d1b26;border-radius:4px;padding:0 5px;margin-right:4px;font-size:.92em}
 #zoom .stats{font-size:13px;margin-top:6px;opacity:.85}
 
 footer{max-width:1200px;margin:0 auto;padding:20px 16px 40px;font-size:12px;color:var(--sub);border-top:1px solid var(--line)}
@@ -90,13 +96,13 @@ footer a{color:inherit}
 <body>
 <header><div class="in">
   <h1>日本語版にないカード一覧</h1>
-  <p>ロルカナ 第10弾 Whispers in the Well／第11弾 Winterspell のうち、日本語版（キュレーターズ・ライブラリー）にまだ無いカード。エンチャンテッド・アイコニック・エピックも1枚ずつ並べています（通常版は日本語版にあるけれど、エンチャンテッドの絵は日本語版に無いものも含む）。カードをタップすると大きく表示します。</p>
+  <p>ロルカナ 第10弾 Whispers in the Well／第11弾 Winterspell のうち、日本語版（キュレーターズ・ライブラリー）にまだ無いカード。エンチャンテッド・アイコニック・エピックも1枚ずつ並べています（通常版は日本語版にあるけれど、エンチャンテッドの絵は日本語版に無いものも含む）。カードをタップすると大きく表示し、効果テキストの日本語訳も読めます。</p>
 </div></header>
 
 <div class="wrap">
   <div class="filters">
     <div class="row">
-      <input class="search" id="q" type="search" placeholder="カード名・テキスト・作品名で検索（例：Gaston, Boost, 美女と野獣）">
+      <input class="search" id="q" type="search" placeholder="カード名・効果・作品名で検索（日本語・英語どちらでも 例：ガストン, ブースト, 美女と野獣）">
       <button class="chip" id="moreBtn">絞り込み</button>
     </div>
     <div id="more">
@@ -120,6 +126,7 @@ footer a{color:inherit}
 
 <footer>
   <p>日本語版の収録状況は illuminator.jp の日本語カードデータ（<span id="upd"></span>時点）とカード名で照合しています。新しいキュレーターズ・ライブラリーが出ると減ります。同じカードのエンチャンテッド・アイコニック・エピックも1枚ずつ並べています。</p>
+  <p>日本語訳について：日本語版が出ていないカードの訳は<b>非公式訳</b>です。キーワード名・言い回しは公式日本語版のカードに合わせていますが、キャラクターのサブタイトル・能力名・カード名は独自の訳です。「ブースト」は日本語版にまだ無いため仮の名前です。通常版が日本語版にあるカード（エンチャンテッドのみ未収録のもの）は公式の日本語テキストを載せています。</p>
   <p>カード画像・データ：<a href="https://lorcast.com/" target="_blank" rel="noopener">Lorcast</a>／作品名：<a href="https://lorcanajson.org/" target="_blank" rel="noopener">LorcanaJSON</a>。ファンによる非公式の一覧です。Disney Lorcana © Disney, Ravensburger.</p>
 </footer>
 
@@ -146,6 +153,7 @@ let cards=[],prints=[],view=[],cur=-1;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const sym=t=>t.replace(/\{([A-Z])\}/g,(m,k)=>SYM[k]||m);
+const jaFmt=t=>sym(esc(t)).replace(/\\([^\\]+)\\/g,'<b class="ab">$1</b>').replace(/&lt;([^&]+)&gt;/g,'<b>$1</b>').replace(/%/g,"\n");
 const mainType=c=>c.type.includes("Song")?"Song":c.type[0];
 
 function chips(el,key,items){
@@ -165,7 +173,7 @@ function match(p){
   if(st.type.size&&!st.type.has(mainType(c)))return false;
   if(st.rar.size&&!st.rar.has(p.rarity))return false;
   if(st.q){
-    const h=[c.name,c.version,c.text,c.story,c.storyJa,c.classes.join(" "),c.inksJa.join(" "),RAR_JA[p.rarity]].join(" ").toLowerCase();
+    const h=[c.name,c.version,c.text,c.nameJa,c.versionJa,c.textJa,(c.classesJa||[]).join(" "),c.story,c.storyJa,c.classes.join(" "),c.inksJa.join(" "),RAR_JA[p.rarity]].join(" ").toLowerCase();
     if(!st.q.split(/\s+/).every(w=>h.includes(w)))return false;
   }
   return true;
@@ -182,7 +190,7 @@ function render(){
   $("#grid").innerHTML=view.length?view.map((p,i)=>`<button class="card" data-i="${i}">
     <div class="img"><img loading="lazy" src="${esc(p.img)}" alt="${esc(p.c.name+" - "+p.c.version+"（"+RAR_JA[p.rarity]+"）")}"></div>
     ${SPECIAL.has(p.rarity)?`<span class="badge b-${p.rarity}">${RAR_JA[p.rarity]}</span>`:""}
-    <div class="nm"><b>${esc(p.c.name)}</b><span>${esc(p.c.version)}${p.c.jpBase?"<br>※通常版は日本語版あり":""}</span></div></button>`).join("")
+    <div class="nm"><b>${esc(p.c.nameJa||p.c.name)}</b><span>${esc(p.c.versionJa||p.c.version)}${p.c.jpBase?"<br>※通常版は日本語版あり":""}</span></div></button>`).join("")
     :`<div class="empty">条件に合うカードがありません</div>`;
 }
 
@@ -196,7 +204,12 @@ function show(i){
   const others=c.prints.filter(o=>o!==p);
   const stats=mainType(c)==="Character"?`攻撃 ${c.str}／意志 ${c.wp}／ロア ${c.lore}`
     :mainType(c)==="Location"?`移動 ${c.move}／意志 ${c.wp}／ロア ${c.lore??0}`:"";
-  $("#zInfo").innerHTML=`<div class="nm">${esc(c.name)}<span>${esc(c.version)}</span></div>
+  const lang=localStorage.getItem("lang")||"ja";
+  const body=lang==="ja"&&c.nameJa!==undefined
+    ?(c.textJa?jaFmt(c.textJa):"（効果テキストなし）")
+    :(c.text?sym(esc(c.text)):"（効果テキストなし）");
+  $("#zInfo").innerHTML=`<div class="nm">${esc(c.nameJa||c.name)}<span>${esc(c.versionJa||c.version)}</span></div>
+    <div class="en">${esc(c.name)}${c.version?" - "+esc(c.version):""}</div>
     <div class="tags">
       <span class="tag">${esc(c.setName)} #${p.no}</span>
       <span class="tag">${RAR_JA[p.rarity]||p.rarity}</span>
@@ -206,10 +219,13 @@ function show(i){
       ${c.storyJa?`<span class="tag">${esc(c.storyJa)}</span>`:""}
       ${others.map(o=>`<span class="tag lnk" data-no="${o.no}">${RAR_JA[o.rarity]}版を見る</span>`).join("")}
     </div>
-    <details ${localStorage.getItem("openTxt")==="1"?"open":""}><summary>効果テキスト</summary>
-      <div class="txt">${c.text?sym(esc(c.text)):"（効果テキストなし）"}</div>
+    <details ${localStorage.getItem("openTxt")!=="0"?"open":""}><summary>効果テキスト</summary>
+      <div class="lang"><button data-l="ja" class="${lang==="ja"?"on":""}">日本語${c.official?"（公式）":"（非公式訳）"}</button><button data-l="en" class="${lang==="en"?"on":""}">英語の原文</button></div>
+      <div class="txt">${body}</div>
+      ${c.classesJa?.length?`<div class="stats">${esc(c.classesJa.join("・"))}</div>`:""}
       ${stats?`<div class="stats">${stats}</div>`:""}
     </details>`;
+  $("#zInfo").querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{localStorage.setItem("lang",b.dataset.l);show(cur)});
   $("#zInfo details").ontoggle=e=>localStorage.setItem("openTxt",e.target.open?"1":"0");
   $("#zInfo").querySelectorAll(".lnk").forEach(t=>t.onclick=()=>{
     let j=view.findIndex(v=>v.c===c&&v.no==t.dataset.no);
