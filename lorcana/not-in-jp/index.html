@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>日本語版にないカード一覧｜ロルカナ 第10弾・第11弾</title>
-<meta name="description" content="ディズニー・ロルカナ 第10弾 Whispers in the Well／第11弾 Winterspell のうち、日本語版（キュレーターズ・ライブラリー）にまだ無いカードを英語版でまとめた一覧です。">
+<meta name="description" content="ディズニー・ロルカナ 第10弾 Whispers in the Well／第11弾 Winterspell のうち、日本語版（キュレーターズ・ライブラリー）にまだ無いカードを英語版でまとめた一覧です。エンチャンテッド・アイコニックも収録。">
 <meta property="og:title" content="日本語版にないカード一覧｜ロルカナ 第10弾・第11弾">
-<meta property="og:description" content="Whispers in the Well／Winterspell の日本語版未収録カードを英語版で一覧に。インク色・コスト・種類で絞り込めます。">
+<meta property="og:description" content="Whispers in the Well／Winterspell の日本語版未収録カードを英語版で一覧に。エンチャンテッド・アイコニックも。インク色・コスト・レア度で絞り込めます。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://furuting.github.io/gacha/lorcana/not-in-jp/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -17,6 +17,7 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic UI","Yu Gothic",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
 header{background:var(--accent);color:#fff;padding:28px 20px 22px}
 header .in{max-width:1200px;margin:0 auto}
 h1{margin:0 0 6px;font-size:clamp(20px,4.4vw,30px);letter-spacing:.02em}
@@ -28,51 +29,59 @@ header p{margin:0;font-size:14px;opacity:.85}
 .chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;flex-shrink:0;font-family:inherit;transition:background .15s,color .15s,border-color .15s}
 .chip:hover{border-color:#b9b3a4}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.chip .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .chip.on .dot{box-shadow:0 0 0 2px #fff}
 .search{flex:1;min-width:200px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-family:inherit;background:var(--panel)}
 .meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);padding:10px 0}
 .meta select{font-family:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--panel)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
-.card{background:none;border:0;padding:0;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
+.card{background:none;border:0;padding:0;cursor:zoom-in;text-align:left;font-family:inherit;color:inherit;position:relative}
 .card .img{aspect-ratio:734/1024;border-radius:9px;overflow:hidden;background:#e8e4da;box-shadow:0 1px 3px rgba(0,0,0,.12);transition:transform .15s ease-out,box-shadow .15s}
 .card:hover .img{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .card img{width:100%;height:100%;object-fit:cover;display:block}
 .card .nm{font-size:12px;margin-top:6px;line-height:1.35}
 .card .nm b{display:block;font-size:13px}
 .card .nm span{color:var(--sub)}
+.badge{position:absolute;top:6px;right:6px;font-size:11px;font-weight:700;color:#fff;padding:1px 7px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.b-Enchanted{background:linear-gradient(90deg,#e0457b,#8a5cf6,#22a6d6)}
+.b-Iconic{background:linear-gradient(90deg,#b8860b,#f2c94c,#b8860b);color:#2a1e00}
+.b-Epic{background:#5b4bd1}
 .empty{padding:60px 0;text-align:center;color:var(--sub)}
-dialog{border:0;border-radius:16px;padding:0;max-width:880px;width:calc(100% - 24px);background:var(--panel);color:var(--ink)}
-dialog::backdrop{background:rgba(20,18,30,.6)}
-.dlg{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:22px;padding:22px}
-.dlg .big img{width:100%;border-radius:12px;display:block}
-.dlg h2{margin:0;font-size:22px;line-height:1.3}
-.dlg .ver{color:var(--sub);font-size:15px;margin-bottom:10px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
-.tag{font-size:12px;background:#f0ede5;border-radius:6px;padding:2px 8px}
-.stats{display:flex;gap:16px;font-size:14px;margin-bottom:12px}
-.stats b{font-size:18px}
-.txt{white-space:pre-wrap;background:#faf8f3;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.7}
-.vars{margin-top:14px;font-size:13px;color:var(--sub)}
-.vars .vl{display:flex;gap:8px;margin-top:6px}
-.vars button{border:2px solid transparent;padding:0;background:none;cursor:pointer;border-radius:6px;overflow:hidden;width:64px}
-.vars button.on{border-color:var(--accent)}
-.vars img{width:100%;display:block}
-.close{position:absolute;top:10px;right:12px;border:0;background:#0000;font-size:26px;cursor:pointer;color:var(--sub);line-height:1}
-.nav{display:flex;justify-content:space-between;margin-top:16px}
-.nav button{font-family:inherit;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:13px}
+
+/* 拡大表示 */
+#zoom{position:fixed;inset:0;z-index:50;background:rgba(12,10,20,.94);display:none;flex-direction:column;color:#fff;touch-action:pan-y}
+#zoom.show{display:flex}
+#zoom .top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:13px;opacity:.85;flex-shrink:0}
+#zoom .x{border:0;background:rgba(255,255,255,.12);color:#fff;width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer;line-height:1}
+#zoom .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 12px;position:relative}
+#zoom .stage img{max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6);object-fit:contain;transition:opacity .15s}
+#zoom .arrow{position:absolute;top:50%;transform:translateY(-50%);border:0;background:rgba(255,255,255,.14);color:#fff;width:48px;height:48px;border-radius:50%;font-size:22px;cursor:pointer}
+#zoom .arrow:disabled{opacity:.2;cursor:default}
+#zoom .prev{left:16px}#zoom .next{right:16px}
+#zoom .info{flex-shrink:0;padding:10px 16px calc(14px + env(safe-area-inset-bottom));max-width:760px;width:100%;margin:0 auto}
+#zoom .nm{font-size:17px;font-weight:700;line-height:1.3}
+#zoom .nm span{font-weight:400;opacity:.75;font-size:14px;margin-left:6px}
+#zoom .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#zoom .tag{font-size:12px;background:rgba(255,255,255,.12);border-radius:6px;padding:2px 8px}
+#zoom .tag.lnk{cursor:pointer;border:1px solid rgba(255,255,255,.35)}
+#zoom details{font-size:14px}
+#zoom summary{cursor:pointer;opacity:.85;font-size:13px}
+#zoom .txt{white-space:pre-wrap;background:rgba(255,255,255,.08);border-radius:10px;padding:10px 12px;margin-top:6px;line-height:1.7;max-height:30vh;overflow:auto}
+#zoom .stats{font-size:13px;margin-top:6px;opacity:.85}
+
 footer{max-width:1200px;margin:0 auto;padding:20px 16px 40px;font-size:12px;color:var(--sub);border-top:1px solid var(--line)}
 footer a{color:inherit}
 @media (max-width:640px){
   .grid{grid-template-columns:repeat(3,1fr);gap:8px}
   .card .nm{display:none}
-  .dlg{grid-template-columns:1fr;padding:16px}
-  .dlg .big{max-width:280px;margin:0 auto}
+  .badge{font-size:9px;padding:0 5px;top:4px;right:4px}
   .row .lab{width:100%;margin-bottom:-2px}
   .row.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
   .filters{padding-top:10px}
   #more{display:none}
   #more.open{display:block}
+  #zoom .arrow{display:none}
+  #zoom .stage{padding:0 6px}
 }
 @media (min-width:641px){#moreBtn{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -81,13 +90,13 @@ footer a{color:inherit}
 <body>
 <header><div class="in">
   <h1>日本語版にないカード一覧</h1>
-  <p>ロルカナ 第10弾 Whispers in the Well／第11弾 Winterspell のうち、日本語版（キュレーターズ・ライブラリー）にまだ無いカード。カード画像・テキストは英語版です。</p>
+  <p>ロルカナ 第10弾 Whispers in the Well／第11弾 Winterspell のうち、日本語版（キュレーターズ・ライブラリー）にまだ無いカード。エンチャンテッド・アイコニック・エピックも1枚ずつ並べています（通常版は日本語版にあるけれど、エンチャンテッドの絵は日本語版に無いものも含む）。カードをタップすると大きく表示します。</p>
 </div></header>
 
 <div class="wrap">
   <div class="filters">
     <div class="row">
-      <input class="search" id="q" type="search" placeholder="カード名・テキスト・作品名で検索（例：Elsa, Shift, アナと雪の女王）">
+      <input class="search" id="q" type="search" placeholder="カード名・テキスト・作品名で検索（例：Gaston, Boost, 美女と野獣）">
       <button class="chip" id="moreBtn">絞り込み</button>
     </div>
     <div id="more">
@@ -110,108 +119,139 @@ footer a{color:inherit}
 </div>
 
 <footer>
-  <p>日本語版の収録状況は illuminator.jp の日本語カードデータ（<span id="upd"></span>時点）と照合しています。新しいキュレーターズ・ライブラリーが出ると減ります。エンチャンテッドなどの別イラストは1枚にまとめ、カードを開くと切り替えられます。</p>
+  <p>日本語版の収録状況は illuminator.jp の日本語カードデータ（<span id="upd"></span>時点）とカード名で照合しています。新しいキュレーターズ・ライブラリーが出ると減ります。同じカードのエンチャンテッド・アイコニック・エピックも1枚ずつ並べています。</p>
   <p>カード画像・データ：<a href="https://lorcast.com/" target="_blank" rel="noopener">Lorcast</a>／作品名：<a href="https://lorcanajson.org/" target="_blank" rel="noopener">LorcanaJSON</a>。ファンによる非公式の一覧です。Disney Lorcana © Disney, Ravensburger.</p>
 </footer>
 
-<dialog id="dlg"></dialog>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="カード拡大">
+  <div class="top"><span id="zPos"></span><button class="x" id="zClose" aria-label="閉じる">×</button></div>
+  <div class="stage" id="zStage">
+    <img id="zImg" alt="">
+    <button class="arrow prev" id="zPrev" aria-label="前のカード">←</button>
+    <button class="arrow next" id="zNext" aria-label="次のカード">→</button>
+  </div>
+  <div class="info" id="zInfo"></div>
+</div>
 
 <script>
 const INK=["Amber","Amethyst","Emerald","Ruby","Sapphire","Steel"];
 const INK_JA={Amber:"アンバー",Amethyst:"アメジスト",Emerald:"エメラルド",Ruby:"ルビー",Sapphire:"サファイア",Steel:"スチール"};
 const TYPE_JA={Character:"キャラクター",Action:"アクション",Song:"歌",Item:"アイテム",Location:"ロケーション"};
-const RAR=["Common","Uncommon","Rare","Super_rare","Legendary"];
+const RAR=["Common","Uncommon","Rare","Super_rare","Legendary","Epic","Enchanted","Iconic"];
 const RAR_JA={Common:"コモン",Uncommon:"アンコモン",Rare:"レア",Super_rare:"スーパーレア",Legendary:"レジェンダリー",Epic:"エピック",Enchanted:"エンチャンテッド",Iconic:"アイコニック"};
-const dlg=document.getElementById("dlg");
+const SPECIAL=new Set(["Epic","Enchanted","Iconic"]);
+const SYM={I:"〔インク〕",S:"〔攻撃力〕",L:"〔ロア〕",W:"〔意志力〕",E:"〔エグザート〕",C:"〔コスト〕"};
 const st={q:"",set:new Set(),ink:new Set(),cost:new Set(),type:new Set(),rar:new Set(),sort:"no"};
-let cards=[],view=[];
+let cards=[],prints=[],view=[],cur=-1;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const SYM={I:"〔インク〕",S:"〔攻撃力〕",L:"〔ロア〕",W:"〔意志力〕",E:"〔エグザート〕",C:"〔コスト〕"};
 const sym=t=>t.replace(/\{([A-Z])\}/g,(m,k)=>SYM[k]||m);
 const mainType=c=>c.type.includes("Song")?"Song":c.type[0];
 
 function chips(el,key,items){
   for(const [v,label,dot] of items){
-    const b=document.createElement("button");b.className="chip";
+    const b=document.createElement("button");b.className="chip";b.dataset.v=v;
     b.innerHTML=(dot?`<span class="dot" style="background:var(--${v})"></span>`:"")+esc(label);
     b.onclick=()=>{st[key].has(v)?st[key].delete(v):st[key].add(v);b.classList.toggle("on");render()};
     $(el).appendChild(b);
   }
 }
 
-function match(c){
+function match(p){
+  const c=p.c;
   if(st.set.size&&!st.set.has(c.set))return false;
   if(st.ink.size&&!c.inks.some(i=>st.ink.has(i)))return false;
   if(st.cost.size&&!st.cost.has(Math.min(c.cost,8)))return false;
   if(st.type.size&&!st.type.has(mainType(c)))return false;
-  if(st.rar.size&&!st.rar.has(c.rarity))return false;
+  if(st.rar.size&&!st.rar.has(p.rarity))return false;
   if(st.q){
-    const h=[c.name,c.version,c.text,c.story,c.storyJa,c.classes.join(" "),c.inksJa.join(" ")].join(" ").toLowerCase();
+    const h=[c.name,c.version,c.text,c.story,c.storyJa,c.classes.join(" "),c.inksJa.join(" "),RAR_JA[p.rarity]].join(" ").toLowerCase();
     if(!st.q.split(/\s+/).every(w=>h.includes(w)))return false;
   }
   return true;
 }
 
 function render(){
-  view=cards.filter(match);
+  view=prints.filter(match);
   const s=st.sort;
-  view.sort((a,b)=>s==="cost"?a.cost-b.cost||a.set-b.set||a.no-b.no
-    :s==="ink"?INK.indexOf(a.inks[0])-INK.indexOf(b.inks[0])||a.cost-b.cost||a.no-b.no
-    :a.set-b.set||a.no-b.no);
-  $("#count").textContent=`${view.length}枚 / 全${cards.length}枚`;
-  $("#grid").innerHTML=view.length?view.map((c,i)=>`<button class="card" data-i="${i}">
-    <div class="img"><img loading="lazy" src="${esc(c.img)}" alt="${esc(c.name+" - "+c.version)}"></div>
-    <div class="nm"><b>${esc(c.name)}</b><span>${esc(c.version)}</span></div></button>`).join("")
+  view.sort((a,b)=>s==="cost"?a.c.cost-b.c.cost||a.c.set-b.c.set||a.no-b.no
+    :s==="ink"?INK.indexOf(a.c.inks[0])-INK.indexOf(b.c.inks[0])||a.c.cost-b.c.cost||a.no-b.no
+    :a.c.set-b.c.set||a.no-b.no);
+  const kinds=new Set(view.map(p=>p.c)).size;
+  $("#count").textContent=`${view.length}枚（${kinds}種）/ 全${prints.length}枚`;
+  $("#grid").innerHTML=view.length?view.map((p,i)=>`<button class="card" data-i="${i}">
+    <div class="img"><img loading="lazy" src="${esc(p.img)}" alt="${esc(p.c.name+" - "+p.c.version+"（"+RAR_JA[p.rarity]+"）")}"></div>
+    ${SPECIAL.has(p.rarity)?`<span class="badge b-${p.rarity}">${RAR_JA[p.rarity]}</span>`:""}
+    <div class="nm"><b>${esc(p.c.name)}</b><span>${esc(p.c.version)}${p.c.jpBase?"<br>※通常版は日本語版あり":""}</span></div></button>`).join("")
     :`<div class="empty">条件に合うカードがありません</div>`;
 }
 
-function showCard(i,img){
-  const c=view[i];if(!c)return;
-  const all=[{no:c.no,rarity:c.rarity,img:c.img,imgL:c.imgL},...c.variants];
-  const cur=img??0;
-  const types=c.type.map(t=>TYPE_JA[t]||t).join("・");
-  const stats=mainType(c)==="Character"?`<div class="stats"><span>攻撃 <b>${c.str}</b></span><span>意志 <b>${c.wp}</b></span><span>ロア <b>${c.lore}</b></span></div>`
-    :mainType(c)==="Location"?`<div class="stats"><span>移動 <b>${c.move}</b></span><span>意志 <b>${c.wp}</b></span><span>ロア <b>${c.lore??0}</b></span></div>`:"";
-  $("#dlg").innerHTML=`<div style="position:relative"><button class="close" aria-label="閉じる" onclick="dlg.close()">×</button>
-  <div class="dlg">
-    <div class="big"><img src="${esc(all[cur].imgL||all[cur].img)}" alt=""></div>
-    <div>
-      <h2>${esc(c.name)}</h2><div class="ver">${esc(c.version)}</div>
-      <div class="tags">
-        <span class="tag">${esc(c.setName)} #${c.no}</span>
-        ${c.inks.map(k=>`<span class="tag"><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--${k});margin-right:4px"></span>${INK_JA[k]}</span>`).join("")}
-        <span class="tag">コスト ${c.cost}</span>
-        <span class="tag">${c.inkwell?"インク可":"インク不可"}</span>
-        <span class="tag">${esc(types)}</span>
-        <span class="tag">${RAR_JA[c.rarity]||c.rarity}</span>
-        ${c.storyJa?`<span class="tag">${esc(c.storyJa)}</span>`:""}
-      </div>
-      ${c.classes.length?`<div style="font-size:13px;color:var(--sub);margin:-6px 0 10px">${esc(c.classes.join(" · "))}</div>`:""}
-      ${stats}
-      <div class="txt">${c.text?sym(esc(c.text)):"（効果テキストなし）"}</div>
-      ${all.length>1?`<div class="vars">別イラスト<div class="vl">${all.map((v,j)=>`<button class="${j===cur?"on":""}" onclick="showCard(${i},${j})" title="${RAR_JA[v.rarity]||v.rarity} #${v.no}"><img src="${esc(v.img)}" alt=""></button>`).join("")}</div></div>`:""}
-      <div class="nav"><button onclick="showCard(${i-1})" ${i<=0?"disabled":""}>← 前</button><button onclick="showCard(${i+1})" ${i>=view.length-1?"disabled":""}>次 →</button></div>
+function show(i){
+  if(i<0||i>=view.length)return;
+  cur=i;const p=view[i],c=p.c;
+  const img=$("#zImg");img.style.opacity=.3;img.onload=()=>img.style.opacity=1;
+  img.src=p.imgL||p.img;img.alt=c.name+" - "+c.version;
+  $("#zPos").textContent=`${i+1} / ${view.length}`;
+  $("#zPrev").disabled=i<=0;$("#zNext").disabled=i>=view.length-1;
+  const others=c.prints.filter(o=>o!==p);
+  const stats=mainType(c)==="Character"?`攻撃 ${c.str}／意志 ${c.wp}／ロア ${c.lore}`
+    :mainType(c)==="Location"?`移動 ${c.move}／意志 ${c.wp}／ロア ${c.lore??0}`:"";
+  $("#zInfo").innerHTML=`<div class="nm">${esc(c.name)}<span>${esc(c.version)}</span></div>
+    <div class="tags">
+      <span class="tag">${esc(c.setName)} #${p.no}</span>
+      <span class="tag">${RAR_JA[p.rarity]||p.rarity}</span>
+      ${c.jpBase?`<span class="tag" style="background:#f2c94c;color:#2a1e00">この絵は日本語版なし（通常版は日本語版あり）</span>`:""}
+      ${c.inks.map(k=>`<span class="tag"><span class="dot" style="background:var(--${k})"></span>${INK_JA[k]}</span>`).join("")}
+      <span class="tag">コスト ${c.cost}${c.inkwell?"":"・インク不可"}</span>
+      ${c.storyJa?`<span class="tag">${esc(c.storyJa)}</span>`:""}
+      ${others.map(o=>`<span class="tag lnk" data-no="${o.no}">${RAR_JA[o.rarity]}版を見る</span>`).join("")}
     </div>
-  </div></div>`;
-  if(!dlg.open)dlg.showModal();
+    <details ${localStorage.getItem("openTxt")==="1"?"open":""}><summary>効果テキスト</summary>
+      <div class="txt">${c.text?sym(esc(c.text)):"（効果テキストなし）"}</div>
+      ${stats?`<div class="stats">${stats}</div>`:""}
+    </details>`;
+  $("#zInfo details").ontoggle=e=>localStorage.setItem("openTxt",e.target.open?"1":"0");
+  $("#zInfo").querySelectorAll(".lnk").forEach(t=>t.onclick=()=>{
+    let j=view.findIndex(v=>v.c===c&&v.no==t.dataset.no);
+    if(j<0){view.splice(i+1,0,c.prints.find(o=>o.no==t.dataset.no));j=i+1}
+    show(j);
+  });
+  if(!$("#zoom").classList.contains("show")){$("#zoom").classList.add("show");document.body.classList.add("lock");history.pushState({z:1},"")}
+}
+function hide(fromPop){
+  if(!$("#zoom").classList.contains("show"))return;
+  $("#zoom").classList.remove("show");document.body.classList.remove("lock");
+  if(!fromPop)history.back();
 }
 
-$("#grid").addEventListener("click",e=>{const b=e.target.closest(".card");if(b)showCard(+b.dataset.i)});
-dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
-document.addEventListener("keydown",e=>{if(!dlg.open)return;const b=[...dlg.querySelectorAll(".nav button")];if(e.key==="ArrowLeft")b[0]?.click();if(e.key==="ArrowRight")b[1]?.click()});
+$("#grid").addEventListener("click",e=>{const b=e.target.closest(".card");if(b)show(+b.dataset.i)});
+$("#zClose").onclick=()=>hide();
+$("#zPrev").onclick=()=>show(cur-1);$("#zNext").onclick=()=>show(cur+1);
+$("#zStage").addEventListener("click",e=>{if(e.target.id==="zStage")hide()});
+window.addEventListener("popstate",()=>hide(true));
+document.addEventListener("keydown",e=>{if(!$("#zoom").classList.contains("show"))return;
+  if(e.key==="ArrowLeft")show(cur-1);if(e.key==="ArrowRight")show(cur+1);if(e.key==="Escape")hide()});
+let sx=null,sy=0;
+$("#zStage").addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$("#zStage").addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))show(cur+(dx<0?1:-1));else if(dy>90&&Math.abs(dy)>Math.abs(dx))hide()});
 $("#q").addEventListener("input",e=>{st.q=e.target.value.trim().toLowerCase();render()});
 $("#sort").addEventListener("change",e=>{st.sort=e.target.value;render()});
 $("#moreBtn").onclick=()=>{$("#more").classList.toggle("open");$("#moreBtn").classList.toggle("on")};
 
 fetch("cards.json").then(r=>r.json()).then(d=>{
   cards=d.cards;$("#upd").textContent=d.updated.replace(/-/g,"/");
-  const n=s=>cards.filter(c=>c.set===s).length;
+  for(const c of cards){
+    c.prints=[{no:c.no,rarity:c.rarity,img:c.img,imgL:c.imgL},...c.variants].map(v=>({...v,c}));
+    prints.push(...c.prints);
+  }
+  const n=s=>prints.filter(p=>p.c.set===s).length;
+  const r=k=>prints.filter(p=>p.rarity===k).length;
   chips("#fSet","set",[[10,`第10弾 Whispers in the Well（${n(10)}）`],[11,`第11弾 Winterspell（${n(11)}）`]]);
   chips("#fInk","ink",INK.map(k=>[k,INK_JA[k],1]));
   chips("#fCost","cost",[1,2,3,4,5,6,7,8].map(v=>[v,v===8?"8+":String(v)]));
   chips("#fType","type",["Character","Action","Song","Item","Location"].map(k=>[k,TYPE_JA[k]]));
-  chips("#fRar","rar",RAR.map(k=>[k,RAR_JA[k]]));
+  chips("#fRar","rar",RAR.filter(r).map(k=>[k,`${RAR_JA[k]}（${r(k)}）`]));
   render();
 });
 </script>
